@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Invoice Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#F0F4FF;min-height:100vh}
+.navbar{background:white;border-bottom:1px solid #E2E8F0;padding:16px 32px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(0,0,0,0.04)}
+.nav-logo{font-size:1.4rem}
+.nav-title{font-size:1.1rem;font-weight:700;color:#1E293B}
+.nav-badge{margin-left:auto;background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE;padding:4px 14px;border-radius:100px;font-size:0.75rem;font-weight:600}
+.container{max-width:960px;margin:32px auto;padding:0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:white;border-radius:20px;padding:28px;border:1px solid #E2E8F0;box-shadow:0 2px 16px rgba(0,0,0,0.05)}
+.card-title{font-size:0.72rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:18px}
+.field{margin-bottom:14px}
+label{display:block;font-size:0.8rem;font-weight:600;color:#475569;margin-bottom:5px}
+input,textarea,select{width:100%;border:1.5px solid #E2E8F0;border-radius:10px;padding:10px 14px;font-size:0.88rem;color:#334155;outline:none;transition:border 0.2s;font-family:'Inter',sans-serif;background:white}
+input:focus,textarea:focus,select:focus{border-color:#4F46E5}
+input::placeholder,textarea::placeholder{color:#CBD5E1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.items-header{display:grid;grid-template-columns:2fr 1fr 1fr 32px;gap:10px;margin-bottom:6px}
+.items-header span{font-size:0.75rem;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px}
+.item-row{display:grid;grid-template-columns:2fr 1fr 1fr 32px;gap:10px;margin-bottom:8px;align-items:center}
+.rm-btn{width:32px;height:32px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;color:#EF4444;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+.rm-btn:hover{background:#FEE2E2}
+.add-btn{background:#F8F9FF;border:1.5px dashed #C7D2FE;border-radius:10px;padding:9px;font-size:0.82rem;font-weight:600;color:#4F46E5;cursor:pointer;width:100%;margin-top:4px;transition:all 0.2s}
+.add-btn:hover{background:#EEF2FF}
+.totals-box{background:#F8F9FF;border-radius:12px;padding:16px;margin-top:14px}
+.total-row{display:flex;justify-content:space-between;font-size:0.88rem;color:#64748B;padding:4px 0}
+.total-final{display:flex;justify-content:space-between;font-size:1rem;font-weight:700;color:#4F46E5;border-top:1.5px solid #E2E8F0;margin-top:8px;padding-top:10px}
+.ai-box{background:#EEF2FF;border-radius:12px;padding:16px;margin-top:14px}
+.ai-label{font-size:0.78rem;font-weight:700;color:#4F46E5;margin-bottom:8px}
+.ai-input-row{display:flex;gap:8px}
+.ai-input-row input{flex:1}
+.ai-ask-btn{background:#4F46E5;color:white;border:none;border-radius:10px;padding:10px 16px;font-size:0.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.ai-ask-btn:hover{background:#4338CA}
+.ai-result{margin-top:10px;font-size:0.85rem;color:#334155;line-height:1.7;display:none}
+.gen-btn{background:#4F46E5;color:white;border:none;border-radius:12px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:20px;box-shadow:0 4px 14px rgba(79,70,229,0.3);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.gen-btn:hover{background:#4338CA;transform:translateY(-1px)}
+.gen-btn:disabled{background:#A5B4FC;cursor:not-allowed;transform:none}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-logo">🧾</div>
+  <div class="nav-title">AI Invoice Manager</div>
+  <div class="nav-badge">✦ AI Powered</div>
+</div>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: Business + Client -->
+    <div>
+      <div class="card">
+        <div class="card-title">🏢 Your Business</div>
+        <div class="field"><label>Business Name</label><input id="biz_name" placeholder="e.g. Saba Designs Studio"></div>
+        <div class="row2">
+          <div class="field"><label>Invoice No</label><input id="inv_no" placeholder="INV-001"></div>
+          <div class="field"><label>Date</label><input type="date" id="inv_date"></div>
+        </div>
+        <div class="field"><label>Due Date</label><input type="date" id="due_date"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">👤 Client Details</div>
+        <div class="field"><label>Client Name</label><input id="client_name" placeholder="Client / Company name"></div>
+        <div class="field"><label>Client Email</label><input id="client_email" placeholder="client@email.com"></div>
+        <div class="field"><label>Client Address</label><textarea id="client_addr" rows="2" placeholder="City, Country"></textarea></div>
+      </div>
+
+      <!-- AI Assistant -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">🤖 AI Business Assistant</div>
+        <div class="ai-box">
+          <div class="ai-label">Ask AI anything about your invoice or business</div>
+          <div class="ai-input-row">
+            <input id="ai_query" placeholder="e.g. What payment terms should I add?">
+            <button class="ai-ask-btn" onclick="askAI()">Ask AI</button>
+          </div>
+          <div class="ai-result" id="ai_result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Items + Totals -->
+    <div>
+      <div class="card">
+        <div class="card-title">📋 Services / Items</div>
+        <div class="items-header">
+          <span>Description</span><span>Qty</span><span>Rate (Rs)</span><span></span>
+        </div>
+        <div id="items-list"></div>
+        <button class="add-btn" onclick="addItem()">+ Add Item</button>
+
+        <div class="totals-box">
+          <div class="total-row"><span>Subtotal</span><span id="t_sub">Rs 0</span></div>
+          <div class="row2" style="margin-top:10px">
+            <div class="field"><label>Tax %</label><input type="number" id="tax" placeholder="0" value="0" oninput="calcTotals()"></div>
+            <div class="field"><label>Discount (Rs)</label><input type="number" id="discount" placeholder="0" value="0" oninput="calcTotals()"></div>
+          </div>
+          <div class="total-row"><span id="t_tax_label">Tax (0%)</span><span id="t_tax">Rs 0</span></div>
+          <div class="total-row"><span>Discount</span><span id="t_disc">- Rs 0</span></div>
+          <div class="total-final"><span>Total Due</span><span id="t_total">Rs 0</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">📝 Notes</div>
+        <textarea id="notes" rows="3" placeholder="e.g. Payment due within 7 days. Bank transfer preferred."></textarea>
+      </div>
+
+      <button class="gen-btn" onclick="generatePDF()">
+        📄 Generate & Download Invoice PDF
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let itemCount = 0;
+
+function addItem(){
+  const id = itemCount++;
+  const div = document.createElement('div');
+  div.className = 'item-row';
+  div.id = `item_${id}`;
+  div.innerHTML = `
+    <input placeholder="Service / Item description" oninput="calcTotals()" id="desc_${id}">
+    <input type="number" placeholder="1" value="1" oninput="calcTotals()" id="qty_${id}">
+    <input type="number" placeholder="0" value="0" oninput="calcTotals()" id="rate_${id}">
+    <button class="rm-btn" onclick="removeItem(${id})">×</button>
+  `;
+  document.getElementById('items-list').appendChild(div);
+  calcTotals();
+}
+
+function removeItem(id){
+  const el = document.getElementById(`item_${id}`);
+  if(el) el.remove();
+  calcTotals();
+}
+
+function calcTotals(){
+  let sub = 0;
+  document.querySelectorAll('[id^="qty_"]').forEach(el => {
+    const id = el.id.split('_')[1];
+    const qty = parseFloat(el.value)||0;
+    const rate = parseFloat(document.getElementById(`rate_${id}`)?.value)||0;
+    sub += qty * rate;
+  });
+  const tax = parseFloat(document.getElementById('tax').value)||0;
+  const disc = parseFloat(document.getElementById('discount').value)||0;
+  const taxAmt = sub * tax / 100;
+  const total = sub + taxAmt - disc;
+  document.getElementById('t_sub').textContent = `Rs ${sub.toLocaleString()}`;
+  document.getElementById('t_tax_label').textContent = `Tax (${tax}%)`;
+  document.getElementById('t_tax').textContent = `Rs ${taxAmt.toLocaleString()}`;
+  document.getElementById('t_disc').textContent = `- Rs ${disc.toLocaleString()}`;
+  document.getElementById('t_total').textContent = `Rs ${total.toLocaleString()}`;
+}
+
+async function askAI(){
+  const q = document.getElementById('ai_query').value.trim();
+  if(!q) return;
+  const btn = document.querySelector('.ai-ask-btn');
+  const res_div = document.getElementById('ai_result');
+  btn.textContent = '...';
+  btn.disabled = true;
+  res_div.style.display = 'none';
+  try {
+    const r = await fetch('/ai-suggest', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({query: q})
+    });
+    const data = await r.json();
+    res_div.textContent = data.suggestion;
+    res_div.style.display = 'block';
+  } catch(e){ res_div.textContent = 'Error. Try again.'; res_div.style.display='block'; }
+  btn.textContent = 'Ask AI';
+  btn.disabled = false;
+}
+
+async function generatePDF(){
+  const items = [];
+  document.querySelectorAll('[id^="desc_"]').forEach(el => {
+    const id = el.id.split('_')[1];
+    items.push({
+      desc: el.value,
+      qty: document.getElementById(`qty_${id}`)?.value || 1,
+      rate: document.getElementById(`rate_${id}`)?.value || 0
+    });
+  });
+  const payload = {
+    business_name: document.getElementById('biz_name').value || 'My Business',
+    invoice_no: document.getElementById('inv_no').value,
+    date: document.getElementById('inv_date').value,
+    due_date: document.getElementById('due_date').value,
+    client_name: document.getElementById('client_name').value || 'Client',
+    client_email: document.getElementById('client_email').value,
+    client_address: document.getElementById('client_addr').value,
+    items, tax: document.getElementById('tax').value || 0,
+    discount: document.getElementById('discount').value || 0,
+    notes: document.getElementById('notes').value
+  };
+  const btn = document.querySelector('.gen-btn');
+  btn.textContent = '⏳ Generating...';
+  btn.disabled = true;
+  try {
+    const r = await fetch('/generate-invoice', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Invoice_${payload.client_name}.pdf`;
+    a.click(); URL.revokeObjectURL(url);
+  } catch(e){ alert('Error generating PDF. Try again.'); }
+  btn.textContent = '📄 Generate & Download Invoice PDF';
+  btn.disabled = false;
+}
+
+// Set today's date
+document.getElementById('inv_date').valueAsDate = new Date();
+addItem();
+</script>
+</body>
+</html>
